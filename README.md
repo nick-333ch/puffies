@@ -1,6 +1,6 @@
 # Puffies
 
-**Live:** https://puffies.baback-7ba.workers.dev
+**Live:** https://getpuffies.pages.dev
 
 50 minimal open-source 3D mascots, each a clearly different hand-designed shape (cloud, ghost, cat, fox, octopus, robot, rocket, cupcake, crown, heart and more), made with three.js. Each one is just **one soft shape, one color and two eyes**,
 sometimes with a small dot. Three finishes: **minimal** (flat matte color, no shine; the default), **clay** and **fur**.

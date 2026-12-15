@@ -15,6 +15,12 @@
   ],
   "scripts": {
     "start": "python3 -m http.server 8824 --bind 127.0.0.1",
-    "bake": "python3 tools/bake-server.py 8825"
+    "bake": "python3 tools/bake-server.py 8825",
+    "deploy": "rm -rf /tmp/puffies-site && rsync -a --exclude .git --exclude .wrangler --exclude tools --exclude '*.py' --exclude node_modules --exclude wrangler.jsonc --exclude .assetsignore --exclude .gitignore --exclude package.json ./ /tmp/puffies-site/ && wrangler pages deploy /tmp/puffies-site --project-name getpuffies --branch main"
+  },
+  "homepage": "https://getpuffies.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nick-333ch/puffies.git"
   }
 }

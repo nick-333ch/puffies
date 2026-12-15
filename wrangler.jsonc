@@ -1,8 +1,7 @@
 {
-  // Static site on Cloudflare Workers (assets only, no Worker code). Deploy: npx wrangler deploy
-  "name": "puffies",
+  // Cloudflare Pages project "getpuffies" (https://getpuffies.pages.dev). Static files only, no build step.
+  // Deploy:  npm run deploy   (copies the public files to a temp folder, then runs wrangler pages deploy)
+  "name": "getpuffies",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
-  "preview_urls": false,
-  "assets": { "directory": ".", "not_found_handling": "404-page" }
+  "pages_build_output_dir": "."
 }
