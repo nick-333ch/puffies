@@ -1,0 +1,8 @@
+{
+  // Static site on Cloudflare Workers (assets only, no Worker code). Deploy: npx wrangler deploy
+  "name": "puffies",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": ".", "not_found_handling": "404-page" }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Puffies: minimal 3D mascots</title>
+  <meta name="description" content="23 minimal, open-source 3D mascots: one soft shape, one color, two eyes, 8 emotions. Minimal, clay or soft fur. Recolor any of them and download PNG or GLB." />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="wall" aria-label="Endless wall of mascots. Drag or scroll in any direction, click one to edit it."></canvas>
+
+  <a class="brand" href="https://github.com/nick-333ch/puffies" title="Get the code on GitHub">
+    <span class="logo" aria-hidden="true"></span>
+    <span><b>Puffies</b> <span class="sub">50 minimal 3D mascots · 8 emotions · open source</span></span>
+  </a>
+
+  <nav class="bar" aria-label="Settings">
+    <div class="seg" id="styleChips" aria-label="Finish"></div>
+    <span class="sep"></span>
+    <div class="seg" id="moodChips" aria-label="Emotion"></div>
+    <span class="sep"></span>
+    <div class="theme" id="themeSwatches" aria-label="Recolor everything"></div>
+  </nav>
+
+  <!-- A clicked tile grows into this full-page card: the mascot on top, its options along the bottom. -->
+  <div class="editor" id="editor" hidden>
+    <div class="scrim" data-close></div>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="edName">
+      <button class="close" data-close aria-label="Close">×</button>
+      <div class="stage" id="stage">
+        <button class="nav prev" id="prev" aria-label="Previous mascot">‹</button>
+        <button class="nav next" id="next" aria-label="Next mascot">›</button>
+        <span class="hint">Drag to turn · scroll to zoom · click to hop</span>
+      </div>
+      <!-- Options, in the same style as the bar on the home page. -->
+      <div class="dock">
+        <span class="sr-only"><span id="edNum"></span> <span id="edName"></span> <span id="edCat"></span></span>
+        <div class="codebox" id="codeBox" hidden>
+          <pre class="code" id="edCode"></pre>
+          <button id="copyCode" class="chip">Copy</button>
+        </div>
+        <div class="dockrow">
+          <div class="seg" id="edStyles" aria-label="Finish"></div>
+          <span class="sep"></span>
+          <div class="seg" id="edMoods" aria-label="Emotion"></div>
+        </div>
+        <div class="dockrow">
+          <div class="seg" id="edColors" aria-label="Colors"></div>
+          <span class="sep"></span>
+          <div class="theme" id="edPalettes" aria-label="Palettes"></div>
+          <div class="seg">
+            <button id="edShuffle" class="chip">Shuffle</button>
+            <button id="edReset" class="chip">Reset</button>
+          </div>
+          <span class="sep"></span>
+          <div class="seg" aria-label="Download">
+            <button id="dlPng" class="chip dark">PNG</button>
+            <button id="dlGlb" class="chip">GLB</button>
+            <button id="dlJson" class="chip">JSON</button>
+            <button id="codeToggle" class="chip" aria-expanded="false">Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="gl"></canvas>
+  <canvas id="face" aria-hidden="true"></canvas>
+  <script type="module" src="./src/wall.js"></script>
+</body>
+</html>

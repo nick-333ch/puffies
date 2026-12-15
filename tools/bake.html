@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Puffies bake</title>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+  </script>
+  <style>body { font: 14px system-ui; padding: 20px; } canvas { width: 256px; height: 256px; background: #fff; border: 1px solid #ddd; }</style>
+</head>
+<body>
+  <p>Renders every mascot's body (no face) in every finish to <code>baked/&lt;finish&gt;/&lt;id&gt;.webp</code>, plus <code>faces.json</code> with where the eyes go. Needs <code>tools/bake-server.py</code>.</p>
+  <p id="status">Starting…</p>
+  <canvas id="c" width="512" height="512"></canvas>
+  <script type="module">
+    import { createMascot } from '../src/mascot.js';
+    import { STYLES } from '../src/styles.js';
+    import { CATALOG } from '../src/catalog.js';
+    import { createStage, TILE_ZOOM } from '../src/stage.js';
+    import { BAKE_SIZE, bakedUrl, facesUrl } from '../src/shared.js';
+
+    const canvas = document.getElementById('c');
+    const { renderer, scene, stageGroup, cam, frameCamera } = createStage(canvas, { pixelRatio: 1, keep: true });
+    renderer.setSize(BAKE_SIZE, BAKE_SIZE, false);
+    const params = new URLSearchParams(location.search);
+    const styles = params.get('styles')?.split(',') || Object.keys(STYLES);
+    const status = document.getElementById('status');
+    let done = 0, bytes = 0;
+    const total = styles.length * CATALOG.length;
+    const put = async (url, body) => { const r = await fetch(url.slice(1), { method: 'PUT', body }); if (!r.ok) throw new Error('save failed ' + r.status); };
+    for (const style of styles) {
+      const faces = {};
+      for (const spec of CATALOG) {
+        const m = createMascot(spec, { style, detail: 'high', ground: false, noFace: true });
+        m.userData.still();
+        frameCamera(cam, m, 1, TILE_ZOOM);
+        renderer.clear();
+        stageGroup.add(m);
+        renderer.render(scene, cam);
+        const f = m.userData.faceAnchors(cam, BAKE_SIZE);
+        stageGroup.remove(m);
+        m.userData.dispose();
+        // Stored as fractions of the image, so any tile size can use them.
+        faces[spec.id] = { e: f.e.map(([x, y]) => [+(x / BAKE_SIZE).toFixed(4), +(y / BAKE_SIZE).toFixed(4)]), d: +(f.d / BAKE_SIZE).toFixed(4), tilt: f.tilt };
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.86));
+        await put(bakedUrl(spec.id, style), blob);
+        done++; bytes += blob.size;
+        status.textContent = `${done} / ${total} · ${style}/${spec.id} · ${(bytes / 1024 / 1024).toFixed(1)} MB`;
+      }
+      await put(facesUrl(style), JSON.stringify(faces));
+    }
+    status.textContent = `Done: ${done} images, ${(bytes / 1024 / 1024).toFixed(1)} MB.`;
+    document.title = 'Puffies bake done';
+  </script>
+</body>
+</html>
