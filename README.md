@@ -2,6 +2,8 @@
 
 **Live:** https://getpuffies.pages.dev
 
+![The Puffies wall: an endless grid of minimal mascots](docs/wall.webp)
+
 50 minimal open-source 3D mascots, each a clearly different hand-designed shape (cloud, ghost, cat, fox, octopus, robot, rocket, cupcake, crown, heart and more), made with three.js. Each one is just **one soft shape, one color and two eyes**,
 sometimes with a small dot. Three finishes: **minimal** (flat matte color, no shine; the default), **clay** and **fur**.
 Every mascot is code, not an image, so you can recolor it, change its finish and export it.
@@ -13,6 +15,29 @@ Every mascot is code, not an image, so you can recolor it, change its finish and
 - Very light: about 23 KB of code and ~5 KB per mascot image on first load; 3D only loads when you open a mascot
 - Click a mascot to turn it in 3D, switch its style, edit its 5 colors and download **PNG**, **GLB** or **JSON**
 - Your edits are kept in the browser (localStorage)
+
+## The mascots
+
+All 50, in the default **Minimal** finish (flat color, no shine):
+
+![All 50 mascots in the Minimal finish](docs/all-minimal.webp)
+
+The same set in **Clay**:
+
+![All 50 mascots in the Clay finish](docs/all-clay.webp)
+
+And in **Fur**:
+
+![All 50 mascots in the Fur finish](docs/all-fur.webp)
+
+## Eight emotions
+
+Neutral, Happy, Love, Surprised, Sleepy, Sad, Angry and Wink. Each one also moves its own way: hops and spins, a
+heartbeat, a startle, nodding off, sighing and turning away, stomping, a wink with a little hop.
+
+![Three mascots in all eight emotions](docs/emotions.webp)
+
+The images above are made by `tools/sheet.html` from the baked bodies, with the faces drawn on top.
 
 ## Run it
 
@@ -113,6 +138,8 @@ src/catalog-detailed.js  119 detailed examples (not shown on the page)
 src/noise.js             seeded random and noise
 baked/                   faceless bodies per finish (69 images) and faces.json
 tools/bake.html          renders baked/ ; tools/bake-server.py saves it
+tools/sheet.html         still grids of mascots with faces (the README images)
+docs/                    README images
 vendor/three/            three.js r187, minified (MIT)
 ```
 

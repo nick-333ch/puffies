@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Puffies sheet</title>
+  <!-- Draws a still grid of mascots with their faces, for the README images.
+       ?style=minimal|clay|fur  &mood=neutral|...|mixed  &ids=a,b,c  &cols=10  &size=180  &moods=1 (one mascot per row, all 8 moods) -->
+  <style>html, body { margin: 0; background: #fff; } canvas { display: block; }</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import { CATALOG } from '../src/catalog.js';
+    import { MOOD_NAMES } from '../src/moods.js';
+    import { motion } from '../src/motion.js';
+    import { drawFace, drawBits } from '../src/face2d.js';
+    const q = new URLSearchParams(location.search);
+    const style = q.get('style') || 'minimal';
+    const size = +(q.get('size') || 180);
+    const ids = q.get('ids') ? q.get('ids').split(',') : CATALOG.map((m) => m.id);
+    const byId = Object.fromEntries(CATALOG.map((m) => [m.id, m]));
+    const faces = await (await fetch(`../baked/${style}/faces.json`)).json();
+    const cells = [];
+    if (q.get('moods')) ids.forEach((id) => MOOD_NAMES.forEach((mood) => cells.push([id, mood])));
+    else ids.forEach((id, i) => cells.push([id, q.get('mood') === 'mixed' ? MOOD_NAMES[(i * 3) % 8] : q.get('mood') || 'neutral']));
+    const cols = q.get('moods') ? 8 : +(q.get('cols') || 10);
+    const rows = Math.ceil(cells.length / cols);
+    const c = document.getElementById('c'), dpr = 2;
+    c.width = cols * size * dpr; c.height = rows * size * dpr;
+    c.style.width = cols * size + 'px'; c.style.height = rows * size + 'px';
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    // A moment in each mood where the expression reads clearly.
+    const T = { neutral: 0.9, happy: 0.3, love: 0.5, surprised: 0.4, sleepy: 2.0, sad: 1.6, angry: 0.5, wink: 0.85 };
+    await Promise.all(cells.map(async ([id, mood], k) => {
+      const img = new Image();
+      img.src = `../baked/${style}/${id}.webp`;
+      await img.decode();
+      const x = (k % cols) * size, y = Math.floor(k / cols) * size;
+      const m = { ...motion(mood, T[mood], 5), x: 0, y: 0, rot: 0, yaw: 0, sx: 1, sy: 1, lx: 0, ly: mood === 'sad' ? 0.4 : 0 };
+      if (mood === 'wink') m.wink = 1;
+      if (mood === 'neutral') m.blink = 0;
+      g.drawImage(img, x, y, size, size);
+      const f = faces[id];
+      const face = { e: f.e.map(([fx, fy]) => [x + fx * size, y + fy * size]), d: f.d * size };
+      drawFace(g, face, mood, m, byId[id].colors.eye);
+      drawBits(g, face, m.bits);
+    }));
+    document.title = 'ready';
+  </script>
+</body>
+</html>
