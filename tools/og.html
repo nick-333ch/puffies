@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Puffies share image</title>
+  <!-- Draws the 1200x630 share image (og.png). Open over a local server and screenshot at 1200x630,
+       or let tools/README steps do it with headless Chrome. -->
+  <style>html, body { margin: 0; background: #ececee; } canvas { display: block; }</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import { CATALOG } from '../src/catalog.js';
+    import { motion } from '../src/motion.js';
+    import { drawFace, drawBits } from '../src/face2d.js';
+    const W = 1200, H = 630, dpr = 2;
+    const c = document.getElementById('c');
+    c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+    const g = c.getContext('2d'); g.scale(dpr, dpr);
+    const byId = Object.fromEntries(CATALOG.map((m) => [m.id, m]));
+    const faces = {};
+    for (const s of ['minimal', 'clay', 'fur']) faces[s] = await (await fetch(`../baked/${s}/faces.json`)).json();
+    const T = { neutral: 0.9, happy: 0.3, love: 0.5, surprised: 0.4, sleepy: 2.0, sad: 1.6, angry: 0.5, wink: 0.85 };
+
+    async function puffy(id, style, mood, x, y, size) {
+      const img = new Image(); img.src = `../baked/${style}/${id}.webp`; await img.decode();
+      const m = { ...motion(mood, T[mood], 5), x: 0, y: 0, rot: 0, yaw: 0, sx: 1, sy: 1, lx: 0, ly: 0 };
+      if (mood === 'wink') m.wink = 1;
+      if (mood === 'neutral') m.blink = 0;
+      g.drawImage(img, x - size / 2, y - size / 2, size, size);
+      const f = faces[style][id];
+      const face = { e: f.e.map(([fx, fy]) => [x - size / 2 + fx * size, y - size / 2 + fy * size]), d: f.d * size };
+      drawFace(g, face, mood, m, byId[id].colors.eye);
+      drawBits(g, face, m.bits);
+    }
+
+    g.fillStyle = '#ececee'; g.fillRect(0, 0, W, H);
+    // Title block on the left.
+    g.fillStyle = '#1c1b22';
+    g.font = '900 112px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
+    g.fillText('Puffies', 72, 238);
+    g.font = '700 40px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
+    g.fillText('50 free 3D mascots', 76, 306);
+    g.fillStyle = '#76747e';
+    g.font = '600 28px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
+    g.fillText('8 emotions · minimal, clay or fur · open source', 76, 356);
+    g.fillStyle = '#4361ee';
+    g.font = '700 28px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
+    g.fillText('getpuffies.pages.dev', 76, 430);
+
+    // A loose cluster of mascots on the right, all the same size with space between them.
+    const S = 168;
+    const cast = [
+      ['pek', 'clay', 'happy', 900, 150], ['miso', 'minimal', 'neutral', 1088, 150],
+      ['nimbus', 'clay', 'love', 790, 318], ['boo', 'minimal', 'wink', 960, 318],
+      ['kuma', 'fur', 'happy', 1112, 318],
+      ['finn', 'clay', 'surprised', 900, 486], ['bun', 'minimal', 'happy', 1088, 486],
+    ];
+    for (const [id, style, mood, x, y] of cast) await puffy(id, style, mood, x, y, S);
+    document.title = 'ready';
+  </script>
+</body>
+</html>
