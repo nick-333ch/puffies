@@ -16,7 +16,7 @@
   "scripts": {
     "start": "python3 -m http.server 8824 --bind 127.0.0.1",
     "bake": "python3 tools/bake-server.py 8825",
-    "deploy": "rm -rf /tmp/puffies-site && rsync -a --exclude .git --exclude .wrangler --exclude tools --exclude '*.py' --exclude node_modules --exclude wrangler.jsonc --exclude .assetsignore --exclude .gitignore --exclude package.json --exclude docs ./ /tmp/puffies-site/ && wrangler pages deploy /tmp/puffies-site --project-name getpuffies --branch main"
+    "deploy": "rm -rf /tmp/puffies-site && rsync -a --exclude .git --exclude .wrangler --exclude tools --exclude '*.py' --exclude node_modules --exclude wrangler.jsonc --exclude .assetsignore --exclude .gitignore --exclude package.json --exclude docs --exclude video ./ /tmp/puffies-site/ && wrangler pages deploy /tmp/puffies-site --project-name getpuffies --branch main --commit-dirty=true"
   },
   "homepage": "https://getpuffies.pages.dev",
   "repository": {

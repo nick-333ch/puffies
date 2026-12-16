@@ -103,9 +103,10 @@ export function drawBits(ctx, face, bits) {
   if (!bits.length) return;
   ctx.save(); // font, alpha and fill changes stay in here
   const cx = (face.e[0][0] + face.e[1][0]) / 2, cy = (face.e[0][1] + face.e[1][1]) / 2, d = face.d;
+  const base = ctx.globalAlpha; // bits fade with whatever they are drawn on
   for (const b of bits) {
     if (b.a <= 0.01) continue;
-    ctx.globalAlpha = Math.min(1, b.a);
+    ctx.globalAlpha = base * Math.min(1, b.a);
     ctx.fillStyle = BIT_COLORS[b.kind];
     const x = cx + b.x * d * 1.6, y = cy + b.y * d * 1.6, s = b.s * d * 0.32;
     if (b.kind === 'heart') heart(ctx, x, y, s);
